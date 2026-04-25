@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الرياضيات الذكية</title>
+
+<style>
+body {
+    font-family: "Tahoma";
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    text-align: center;
+    color: white;
+}
+.card {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 20px;
+    width: 340px;
+    margin: 20px auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+input, select {
+    padding: 10px;
+    margin: 10px;
+    width: 80%;
+}
+button {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #667eea;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+canvas {
+    border: 2px solid black;
+    margin-top: 10px;
+    background: #fff;
+}
+#game {display:none;}
+#video {display:none;}
+</style>
+
+</head>
+<body>
+
+<h1>🎮 لعبة الأشكال الهندسية</h1>
+
+<div class="card" id="start">
+<input id="name" placeholder="👤 اسم الطالب"><br>
+
+<select id="level">
+<option value="easy">سهل</option>
+<option value="medium">متوسط</option>
+<option value="hard">صعب</option>
+</select><br>
+
+<button onclick="goVideo()">ابدأ</button>
+</div>
+
+<!-- فيديو -->
+<div id="video">
+<h3>📺 شاهد الشرح أولاً</h3>
+<iframe width="320" height="200"
+src="https://www.youtube.com/embed/8uJ5Q9s8QyQ"
+allowfullscreen></iframe><br>
+<button onclick="startGame()">ابدأ اللعبة</button>
+</div>
+
+<!-- اللعبة -->
+<div class="card" id="game">
+<h3 id="welcome"></h3>
+<p>🏆 النقاط: <span id="score">0</span></p>
+
+<canvas id="c" width="300" height="200"></canvas>
+
+<p id="q"></p>
+<input id="ans" type="number">
+<br>
+<button onclick="check()">تحقق</button>
+
+<p id="res"></p>
+</div>
+
+<script>
+let score = 0;
+let answer = 0;
+let level = "";
+
+function goVideo(){
+    level = document.getElementById("level").value;
+    document.getElementById("start").style.display="none";
+    document.getElementById("video").style.display="block";
+}
+
+function startGame(){
+    let name = document.getElementById("name").value;
+    document.getElementById("welcome").innerText = "👋 أهلاً " + name;
+
+    document.getElementById("video").style.display="none";
+    document.getElementById("game").style.display="block";
+
+    newQ();
+}
+
+// 🔊 صوت باللهجة (عدل النص هنا)
+function speak(text){
+    let s = new SpeechSynthesisUtterance(text);
+    s.lang="ar-SA";
+    speechSynthesis.speak(s);
+}
+
+let ctx = document.getElementById("c").getContext("2d");
+
+function clear(){ ctx.clearRect(0,0,300,200); }
+
+function rect(){ clear(); ctx.strokeRect(60,60,150,80); }
+
+function circle(){
+    clear();
+    ctx.beginPath();
+    ctx.arc(150,100,50,0,Math.PI*2);
+    ctx.stroke();
+}
+
+function triangle(){
+    clear();
+    ctx.beginPath();
+    ctx.moveTo(150,30);
+    ctx.lineTo(50,150);
+    ctx.lineTo(250,150);
+    ctx.closePath();
+    ctx.stroke();
+}
+
+// 🧠 بنك أسئلة
+function newQ(){
+    let max = 3;
+    if(level=="medium") max = 5;
+    if(level=="hard") max = 6;
+
+    let x = Math.floor(Math.random()*max);
+
+    // سهل
+    if(x==0){
+        rect();
+        answer = 10*5;
+        q.innerText="مساحة مستطيل 10×5؟";
+        speak("احسب مساحة المستطيل");
+    }
+
+    // دائرة
+    else if(x==1){
+        circle();
+        answer = Math.round(3.14*5*5);
+        q.innerText="مساحة دائرة نصف قطرها 5؟";
+        speak("مساحة الدائرة تساوي باي في مربع نصف القطر");
+    }
+
+    // مثلث
+    else if(x==2){
+        triangle();
+        answer = (10*6)/2;
+        q.innerText="مساحة مثلث 10 و 6؟";
+        speak("نصف القاعدة في الارتفاع");
+    }
+
+    // 🔥 شبه منحرف
+    else if(x==3){
+        rect();
+        answer = ((10+6)/2)*5;
+        q.innerText="مساحة شبه منحرف 10 و6 وارتفاع 5؟";
+        speak("مجموع القاعدتين على اثنين في الارتفاع");
+    }
+
+    // 🔥 محيط
+    else if(x==4){
+        rect();
+        answer = (10+5)*2;
+        q.innerText="محيط مستطيل 10 و5؟";
+        speak("محيط المستطيل يساوي اثنين في الطول زائد العرض");
+    }
+
+    // 🔥 مركب قوي
+    else{
+        circle();
+        answer = Math.round(3.14*5*5) + (10*6)/2;
+        q.innerText="دائرة + مثلث (مساحة كلية)؟";
+        speak("سؤال صعب ركز");
+    }
+}
+
+function check(){
+    let user = document.getElementById("ans").value;
+
+    if(user == answer){
+        score += 10;
+        res.innerText="✅ ممتاز!";
+    }else{
+        res.innerText="❌ الإجابة: " + answer;
+    }
+
+    document.getElementById("score").innerText = score;
+
+    setTimeout(newQ,1500);
+}
+</script>
+
+</body>
+  </html>
